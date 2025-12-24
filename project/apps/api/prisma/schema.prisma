@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  email        String        @unique
+  name         String
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  accounts     Account[]
+  contacts     Contact[]
+  transactions Transaction[]
+}
+
+model Account {
+  id          Int       @id @default(autoincrement())
+  name        String
+  type        String
+  code        String?
+  description String?
+  parentId    Int?
+  balance     Decimal   @default(0)
+  currency    String    @default("CNY")
+  userId      Int
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  user        User      @relation(fields: [userId], references: [id])
+  parent      Account?  @relation("AccountHierarchy", fields: [parentId], references: [id], onDelete: NoAction)
+  children    Account[] @relation("AccountHierarchy")
+  splits      Split[]
+}
+
+model Transaction {
+  id          Int      @id @default(autoincrement())
+  number      String?
+  description String?
+  date        DateTime @default(now())
+  currency    String   @default("CNY")
+  userId      Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  splits      Split[]
+  user        User     @relation(fields: [userId], references: [id])
+}
+
+model Split {
+  id            Int         @id @default(autoincrement())
+  amount        Decimal
+  memo          String?
+  transactionId Int
+  accountId     Int
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  account       Account     @relation(fields: [accountId], references: [id])
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+}
+
+model Contact {
+  id        Int      @id @default(autoincrement())
+  name      String
+  type      String
+  phone     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+}

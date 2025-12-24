@@ -1,0 +1,1 @@
+SELECT id, name, parentId, type FROM Account ORDER BY parentId NULLS FIRST, name;
